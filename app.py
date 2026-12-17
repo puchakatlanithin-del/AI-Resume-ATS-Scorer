@@ -1,5 +1,6 @@
+import streamlit as st
 import fitz
-import google.generativeai as genai
+from google import genai
 
 st.title("ATS Resume Scorer")
 
@@ -19,9 +20,7 @@ if st.button("Check ATS Score"):
         resume_text = ""
         for p in doc:
             resume_text += p.get_text()
-        genai.configure(api_key=api_key.strip())
-        model = genai.GenerativeModel("gemini-1.5-flash")
+        client = genai.Client(api_key=api_key.strip())
         prompt = f"Resume: {resume_text} Job: {jd} ATS Score 100 ki ivvu, Missing Skills cheppu"
-        res = model.generate_content(prompt)
+        res = client.models.generate_content(model="gemini-2.0-flash", contents=prompt)
         st.write(res.text)
-
