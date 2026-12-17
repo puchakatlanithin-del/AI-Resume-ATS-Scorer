@@ -1,4 +1,3 @@
-import streamlit as st
 import fitz
 import google.generativeai as genai
 
@@ -25,3 +24,4 @@ if st.button("Check ATS Score"):
         prompt = f"Resume: {resume_text} Job: {jd} ATS Score 100 ki ivvu, Missing Skills cheppu"
         res = model.generate_content(prompt)
         st.write(res.text)
+
