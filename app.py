@@ -1,6 +1,6 @@
 import streamlit as st
-import fitz
-from google import genai
+import PyPDF2
+import google.generativeai as genai
 
 st.title("ATS Resume Scorer")
 
@@ -16,11 +16,12 @@ if st.button("Check ATS Score"):
     elif not pdf:
         st.error("PDF pettu ra")
     else:
-        doc = fitz.open(stream=pdf.read(), filetype="pdf")
+        reader = PyPDF2.PdfReader(pdf)
         resume_text = ""
-        for p in doc:
-            resume_text += p.get_text()
-        client = genai.Client(api_key=api_key.strip())
+        for page in reader.pages:
+            resume_text += page.extract_text() or ""
+        genai.configure(api_key=api_key.strip())
+        model = genai.GenerativeModel("gemini-1.5-flash")
         prompt = f"Resume: {resume_text} Job: {jd} ATS Score 100 ki ivvu, Missing Skills cheppu"
-        res = client.models.generate_content(model="gemini-2.0-flash", contents=prompt)
+        res = model.generate_content(prompt)
         st.write(res.text)
